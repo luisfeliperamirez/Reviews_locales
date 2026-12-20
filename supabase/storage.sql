@@ -19,39 +19,38 @@ set
   file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
 
-do $$
-begin
-  if not exists (
-    select 1 from pg_policies
-    where schemaname = 'storage'
-      and tablename = 'objects'
-      and policyname = 'restaurant_images_anon_select'
-  ) then
-    create policy restaurant_images_anon_select
-      on storage.objects for select to anon
-      using (bucket_id = 'restaurant-images');
-  end if;
+drop policy if exists restaurant_images_anon_select on storage.objects;
+create policy restaurant_images_anon_select
+  on storage.objects for select to anon
+  using (bucket_id = 'restaurant-images');
 
-  if not exists (
-    select 1 from pg_policies
-    where schemaname = 'storage'
-      and tablename = 'objects'
-      and policyname = 'restaurant_images_anon_insert'
-  ) then
-    create policy restaurant_images_anon_insert
-      on storage.objects for insert to anon
-      with check (bucket_id = 'restaurant-images');
-  end if;
+drop policy if exists restaurant_images_anon_insert on storage.objects;
+create policy restaurant_images_anon_insert
+  on storage.objects for insert to anon
+  with check (bucket_id = 'restaurant-images');
 
-  if not exists (
-    select 1 from pg_policies
-    where schemaname = 'storage'
-      and tablename = 'objects'
-      and policyname = 'restaurant_images_anon_delete'
-  ) then
-    create policy restaurant_images_anon_delete
-      on storage.objects for delete to anon
-      using (bucket_id = 'restaurant-images');
-  end if;
-end
-$$;
+drop policy if exists restaurant_images_anon_delete on storage.objects;
+
+drop policy if exists restaurant_images_admin_select on storage.objects;
+create policy restaurant_images_admin_select
+  on storage.objects for select to authenticated
+  using (
+    bucket_id = 'restaurant-images'
+    and (select public.is_admin())
+  );
+
+drop policy if exists restaurant_images_admin_insert on storage.objects;
+create policy restaurant_images_admin_insert
+  on storage.objects for insert to authenticated
+  with check (
+    bucket_id = 'restaurant-images'
+    and (select public.is_admin())
+  );
+
+drop policy if exists restaurant_images_admin_delete on storage.objects;
+create policy restaurant_images_admin_delete
+  on storage.objects for delete to authenticated
+  using (
+    bucket_id = 'restaurant-images'
+    and (select public.is_admin())
+  );

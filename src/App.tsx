@@ -12,12 +12,14 @@ import {
   Star,
   Sun,
   Utensils,
+  UserRound,
   X,
 } from "lucide-react";
 import { supabase } from "./lib/supabase";
 import RestaurantDetail, {
   type RestaurantReview,
 } from "./components/RestaurantDetail";
+import AdminPage from "./components/AdminPage";
 
 type RestaurantStatus = "pendiente" | "visitado";
 type StatusFilter = "todos" | RestaurantStatus;
@@ -75,7 +77,11 @@ function getErrorMessage(error: unknown) {
   return "Ocurrió un error inesperado.";
 }
 
-function App() {
+function RestaurantApp({
+  onNavigateAdmin,
+}: {
+  onNavigateAdmin: () => void;
+}) {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("todos");
@@ -274,6 +280,18 @@ function App() {
             <span className="result-count">{filteredRestaurants.length}</span>
           </h1>
           <div className="flex items-center gap-2">
+            <a
+              className="admin-entry-button inline-flex h-11 w-11 items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-700 transition hover:bg-stone-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+              href="/admin"
+              aria-label="Administrar"
+              title="Administrar"
+              onClick={(event) => {
+                event.preventDefault();
+                onNavigateAdmin();
+              }}
+            >
+              <UserRound size={17} aria-hidden="true" />
+            </a>
             <button
               type="button"
               className="theme-toggle inline-flex h-11 w-11 items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-700 transition hover:bg-stone-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
@@ -820,6 +838,35 @@ function RestaurantCreateForm({
         </form>
       </section>
     </div>
+  );
+}
+
+function App() {
+  const [isAdminRoute, setIsAdminRoute] = useState(
+    () => window.location.pathname.replace(/\/+$/, "") === "/admin",
+  );
+
+  useEffect(() => {
+    function syncRoute() {
+      setIsAdminRoute(
+        window.location.pathname.replace(/\/+$/, "") === "/admin",
+      );
+    }
+
+    window.addEventListener("popstate", syncRoute);
+    return () => window.removeEventListener("popstate", syncRoute);
+  }, []);
+
+  function navigate(path: string) {
+    window.history.pushState(null, "", path);
+    setIsAdminRoute(path === "/admin");
+    window.scrollTo(0, 0);
+  }
+
+  return isAdminRoute ? (
+    <AdminPage onNavigateHome={() => navigate("/")} />
+  ) : (
+    <RestaurantApp onNavigateAdmin={() => navigate("/admin")} />
   );
 }
 
