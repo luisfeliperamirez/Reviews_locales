@@ -88,6 +88,10 @@ function App() {
   const [openedRestaurantId, setOpenedRestaurantId] = useState<string | null>(
     null,
   );
+  const [expandedRestaurantImage, setExpandedRestaurantImage] = useState<{
+    url: string;
+    alt: string;
+  } | null>(null);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -97,6 +101,17 @@ function App() {
       console.error("No se pudo guardar el tema seleccionado.", error);
     }
   }, [theme]);
+
+  useEffect(() => {
+    if (!expandedRestaurantImage) return;
+
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setExpandedRestaurantImage(null);
+    }
+
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [expandedRestaurantImage]);
 
   useEffect(() => {
     let active = true;
@@ -404,24 +419,38 @@ function App() {
 
                 return (
                   <article className="restaurant-card" key={restaurant.id}>
+                    {restaurant.imageUrl ? (
+                      <button
+                        type="button"
+                        className="restaurant-image-button"
+                        aria-label={`Ampliar imagen de ${restaurant.name}`}
+                        onClick={() => {
+                          const imageUrl = restaurant.imageUrl;
+                          if (!imageUrl) return;
+                          setExpandedRestaurantImage({
+                            url: imageUrl,
+                            alt: restaurant.name,
+                          });
+                        }}
+                      >
+                        <img
+                          className="restaurant-image"
+                          src={restaurant.imageUrl}
+                          alt=""
+                          loading="lazy"
+                        />
+                      </button>
+                    ) : (
+                      <div className="restaurant-image-placeholder" aria-hidden="true">
+                        <Utensils size={25} />
+                      </div>
+                    )}
                     <button
                       type="button"
                       className="card-open-button"
                       aria-label={`Abrir reseñas de ${restaurant.name}`}
                       onClick={() => setOpenedRestaurantId(restaurant.id)}
                     >
-                    {restaurant.imageUrl ? (
-                      <img
-                        className="restaurant-image"
-                        src={restaurant.imageUrl}
-                        alt=""
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="restaurant-image-placeholder" aria-hidden="true">
-                        <Utensils size={25} />
-                      </div>
-                    )}
                     <div className="card-topline">
                       <span className={`status-badge ${statusClass}`}>
                         {restaurant.status === "visitado" && (
@@ -521,6 +550,38 @@ function App() {
             handleReviewAdded(openedRestaurant.id, review, visitDate)
           }
         />
+      )}
+      {expandedRestaurantImage && (
+        <div
+          className="review-image-lightbox"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setExpandedRestaurantImage(null);
+            }
+          }}
+        >
+          <section
+            className="relative flex max-h-full max-w-full items-center justify-center"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Imagen de ${expandedRestaurantImage.alt}`}
+          >
+            <button
+              type="button"
+              className="absolute right-2 top-2 z-10 grid h-10 w-10 place-items-center rounded-full bg-black/70 text-white hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:right-3 sm:top-3"
+              aria-label="Cerrar imagen ampliada"
+              onClick={() => setExpandedRestaurantImage(null)}
+            >
+              <X size={20} />
+            </button>
+            <img
+              className="max-h-[90dvh] max-w-[94vw] rounded-lg object-contain shadow-2xl"
+              src={expandedRestaurantImage.url}
+              alt={expandedRestaurantImage.alt}
+            />
+          </section>
+        </div>
       )}
     </main>
   );

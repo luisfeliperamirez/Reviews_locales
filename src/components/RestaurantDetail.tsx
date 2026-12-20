@@ -428,11 +428,25 @@ function RestaurantDetail({
           </button>
         </header>
         {restaurant.imageUrl && (
-          <img
-            className="detail-image"
-            src={restaurant.imageUrl}
-            alt={`Imagen de ${restaurant.name}`}
-          />
+          <button
+            type="button"
+            className="detail-image-button"
+            aria-label={`Ampliar imagen de ${restaurant.name}`}
+            onClick={() => {
+              const imageUrl = restaurant.imageUrl;
+              if (!imageUrl) return;
+              setExpandedImage({
+                url: imageUrl,
+                alt: `Imagen de ${restaurant.name}`,
+              });
+            }}
+          >
+            <img
+              className="detail-image"
+              src={restaurant.imageUrl}
+              alt=""
+            />
+          </button>
         )}
         <div className="detail-meta">
           <span

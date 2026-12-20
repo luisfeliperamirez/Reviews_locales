@@ -47,6 +47,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .card-open-button:focus-visible { border-radius: 5px; }
 .card-topline { display: flex; align-items: center; justify-content: space-between; }
 .restaurant-image, .restaurant-image-placeholder { width: 100%; height: 140px; display: grid; place-items: center; margin-bottom: 14px; border-radius: 6px; object-fit: cover; color: var(--green); background: #edf0e9; }
+.restaurant-image-button { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+.restaurant-image-button .restaurant-image { transition: filter .18s ease; }
+.restaurant-image-button:hover .restaurant-image { filter: brightness(.92); }
 .status-badge { display: inline-flex; align-items: center; gap: 5px; padding: 6px 9px; border-radius: 99px; font-size: 10px; font-weight: 650; }
 .status-badge.visited { color: #42644b; background: #e9f1e7; }
 .status-badge.pending { color: #956436; background: #faf0df; }
@@ -97,6 +100,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .detail-title h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 27px; font-weight: 500; letter-spacing: -.5px; overflow-wrap: anywhere; }
 .detail-address { display: flex; align-items: flex-start; gap: 5px; margin: 6px 0 0; color: #77786f; font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
 .detail-address svg { flex: none; margin-top: 1px; color: #b17a57; }
+.detail-image-button { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
 .detail-image { width: 100%; max-height: 210px; display: block; margin-top: 15px; border-radius: 8px; object-fit: cover; }
 .review-image-lightbox { position: fixed; z-index: 80; inset: 0; display: grid; place-items: center; padding: 12px; background: rgba(0, 0, 0, .9); }
 .detail-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 13px; margin-top: 15px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
